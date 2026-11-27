@@ -22,8 +22,12 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+      - name: Accept Android licenses
+        run: yes | sdkmanager --licenses || true
+
+      - name: Install Android SDK packages
+        run: |
+          sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -32,6 +36,10 @@ jobs:
 
       - name: Extract Android project
         run: unzip -q StudyMissionAndroid_Source.zip -d .
+
+      - name: Configure Android SDK
+        working-directory: StudyMissionAndroid
+        run: echo "sdk.dir=$ANDROID_HOME" > local.properties
 
       - name: Build APK
         working-directory: StudyMissionAndroid
